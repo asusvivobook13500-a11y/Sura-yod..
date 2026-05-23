@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NUR</title>
+
+<style>
+
+:root{
+    --bg:#000000;
+    --card-bg:#0f0f11;
+    --card-border:#1f1f22;
+    --primary:#6d28d9;
+    --text-white:#ffffff;
+    --text-gray:#9ca3af;
+    --green:#22c55e;
+    --red:#ef4444;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text-white);
+    padding:15px;
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+}
+
+.container{
+    width:100%;
+    max-width:480px;
+    padding-bottom:100px;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.add-btn{
+    background-color:var(--primary);
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.stat-card{
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:15px;
+    text-align:center;
+}
+
+.stat-label{
+    font-size:10px;
+    color:var(--text-gray);
+    text-transform:uppercase;
+    margin-bottom:4px;
+    letter-spacing:1px;
+}
+
+.stat-value{
+    font-size:18px;
+    font-weight:700;
+}
+
+.habit-card{
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    margin-bottom:12px;
+    overflow:hidden;
+    transition:0.3s;
+}
+
+.habit-card.active-open .habit-content{
+    display:block;
+}
+
+.habit-content{
+    padding:0 15px 15px 15px;
+    display:none;
+    border-top:1px solid #1a1a1c;
+}
+
+.habit-header{
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+}
+
+.habit-title-part{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+}
+
+.status-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:#333;
+    margin-top:6px;
+}
+
+.is-done .status-dot{
+    background:var(--green);
+    box-shadow:0 0 8px var(--green);
+}
+
+.action-buttons{
+    display:flex;
+    gap:8px;
+    align-items:center;
+}
+
+.icon-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:4px;
+    display:flex;
+    align-items:center;
+}
+
+.arrow-icon{
+    transition:0.3s;
+    color:var(--text-gray);
+}
+
+.active-open .arrow-icon{
+    transform:rotate(180deg);
+}
+
+.box-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:6px;
+    margin-top:15px;
+}
+
+.box{
+    aspect-ratio:1/1;
+    background:#18181b;
+    border:1px solid #27272a;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    color:#555;
+    cursor:pointer;
+    transition:0.2s;
+    user-select:none;
+}
+
+.box.active{
+    background:var(--green);
+    border-color:var(--green);
+    color:white;
+    box-shadow:0 0 10px rgba(34,197,94,0.4);
+}
+
+.progress-section{
+    margin-top:15px;
+    padding-top:10px;
+    border-top:1px solid #222;
+}
+
+.progress-info{
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    color:var(--text-gray);
+    margin-bottom:6px;
+}
+
+.progress-bar-bg{
+    width:100%;
+    height:5px;
+    background:#18181b;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress-bar-fill{
+    height:100%;
+    background:var(--primary);
+    transition:width 0.5s;
+}
+
+.bottom-panel{
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    background:rgba(0,0,0,0.8);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--card-border);
+    padding:15px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    z-index:50;
+}
+
+.footer-content{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.edition-text{
+    font-size:10px;
+    color:#444;
+    letter-spacing:4px;
+    font-weight:bold;
+    user-select:none;
+}
+
+.modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.9);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:100;
+    padding:20px;
+}
+
+.modal{
+    background:#111;
+    padding:20px;
+    border-radius:20px;
+    width:100%;
+    max-width:400px;
+    border:1px solid #333;
+}
+
+.modal input{
+    width:100%;
+    padding:14px;
+    background:#222;
+    border:1px solid #333;
+    color:white;
+    border-radius:12px;
+    margin-bottom:15px;
+    outline:none;
+}
+
+.empty{
+    text-align:center;
+    color:#444;
+    padding:40px 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+<div>
+<h1>NUR</h1>
+
+<div style="color:#666;font-size:12px;margin-top:5px;">
+Tartibli va mustahkam.
+</div>
+
+</div>
+
+<button class="add-btn" onclick="openModal()">
++ Yangi Sura
+</button>
+
+</header>
+
+<div class="stats-grid">
+
+<div class="stat-card">
+<div class="stat-label">suralar</div>
+<div class="stat-value" id="total-habits">0/0</div>
+</div>
+
+<div class="stat-card">
+<div class="stat-label">Progress</div>
+<div class="stat-value" id="global-percent">0%</div>
+</div>
+
+</div>
+
+<div id="habits-list"></div>
+
+</div>
+
+<div class="bottom-panel">
+
+<div class="footer-content">
+
+<div class="edition-text">
+CHINGIZBEK EDITION
+</div>
+
+</div>
+
+</div>
+
+<div class="modal-overlay" id="modal">
+
+<div class="modal">
+
+<h3 style="margin-bottom:15px">
+Yangi Sura
+</h3>
+
+<input
+type="text"
+id="habit-name"
+placeholder="Sura nomi..."
+>
+
+<input
+type="text"
+id="habit-note"
+placeholder="Eslatma..."
+>
+
+<input
+type="number"
+id="habit-count"
+placeholder="Oyatlar soni..."
+>
+
+<button
+class="add-btn"
+style="width:100%;padding:14px"
+onclick="saveHabit()">
+
+Saqlash
+
+</button>
+
+<button
+onclick="closeModal()"
+style="
+background:none;
+border:none;
+color:#555;
+width:100%;
+margin-top:15px;
+cursor:pointer;">
+
+Bekor qilish
+
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const ICONS = {
+
+check: `
+<svg width="14" height="14"
+viewBox="0 0 24 24"
+fill="none"
+stroke="currentColor"
+stroke-width="4"
+stroke-linecap="round"
+stroke-linejoin="round">
+<polyline points="20 6 9 17 4 12"></polyline>
+</svg>
+`,
+
+delete: `
+<svg width="20" height="20"
+viewBox="0 0 24 24"
+fill="none"
+stroke="currentColor"
+stroke-width="2"
+stroke-linecap="round"
+stroke-linejoin="round">
+<line x1="18" y1="6" x2="6" y2="18"></line>
+<line x1="6" y1="6" x2="18" y2="18"></line>
+</svg>
+`,
+
+arrow: `
+<svg width="16" height="16"
+fill="none"
+stroke="currentColor"
+stroke-width="2.5"
+viewBox="0 0 24 24">
+<polyline points="6 9 12 15 18 9"></polyline>
+</svg>
+`
+
+};
+
+let habits =
+JSON.parse(
+localStorage.getItem('focus_plan_v5')
+) || [];
+
+let openStates =
+JSON.parse(
+localStorage.getItem('focus_open_v5')
+) || {};
+
+function render(){
+
+const list =
+document.getElementById('habits-list');
+
+list.innerHTML = '';
+
+let globalDone = 0;
+let globalTotal = 0;
+
+const sortedHabits = [...habits].sort((a,b)=>{
+
+const aDone = a.boxes.every(v=>v);
+const bDone = b.boxes.every(v=>v);
+
+return aDone - bDone;
+
+});
+
+if(sortedHabits.length === 0){
+
+list.innerHTML = `
+<div class="empty">
+YODLASHNI BOSHLANG.
+</div>
+`;
+
+}
+
+let completedHabits = 0;
+
+sortedHabits.forEach((habit)=>{
+
+const realIdx =
+habits.findIndex(h=>h.id === habit.id);
+
+const hId = habit.id;
+
+const done =
+habit.boxes.filter(v=>v).length;
+
+const total =
+habit.boxes.length;
+
+const isDone =
+done === total && total > 0;
+
+if(isDone){
+completedHabits++;
+}
+
+globalDone += done;
+globalTotal += total;
+
+const percent =
+total > 0
+? Math.round((done / total) * 100)
+: 0;
+
+let boxesHTML = '';
+
+habit.boxes.forEach((box,bIdx)=>{
+
+boxesHTML += `
+<div
+class="box ${box ? 'active' : ''}"
+onclick="
+event.stopPropagation();
+toggleBox(${realIdx},${bIdx})
+">
+
+${box ? ICONS.check : bIdx + 1}
+
+</div>
+`;
+
+});
+
+const card =
+document.createElement('div');
+
+card.className =
+`habit-card
+${openStates[hId] ? 'active-open' : ''}
+${isDone ? 'is-done' : ''}`;
+
+card.innerHTML = `
+
+<div
+class="habit-header"
+onclick="toggleAccordion('${hId}')">
+
+<div class="habit-title-part">
+
+<div class="status-dot"></div>
+
+<div>
+
+<div style="
+font-weight:600;
+font-size:15px;
+display:flex;
+align-items:center;
+gap:6px;
+flex-wrap:wrap;
+">
+
+<span>
+${habit.name}
+</span>
+
+${habit.note ? `
+<span style="
+font-size:11px;
+color:#555;
+font-weight:500;
+">
+| ${habit.note}
+</span>
+` : ''}
+
+</div>
+
+<div style="
+margin-top:8px;
+width:160px;
+">
+
+<div style="
+display:flex;
+justify-content:space-between;
+font-size:10px;
+margin-bottom:4px;
+color:#777;
+">
+
+<span>
+${done}/${total}
+</span>
+
+<span style="
+color:${isDone ? 'var(--green)' : 'var(--primary)'};
+font-weight:700;
+">
+
+${percent}%
+
+</span>
+
+</div>
+
+<div style="
+width:100%;
+height:4px;
+background:#18181b;
+border-radius:10px;
+overflow:hidden;
+">
+
+<div style="
+height:100%;
+width:${percent}%;
+background:${isDone ? 'var(--green)' : 'var(--primary)'};
+transition:0.4s;
+">
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div
+class="action-buttons"
+onclick="event.stopPropagation()">
+
+<button
+class="icon-btn"
+style="color:var(--red)"
+onclick="delHabit(${realIdx})">
+
+${ICONS.delete}
+
+</button>
+
+<div class="arrow-icon">
+${ICONS.arrow}
+</div>
+
+</div>
+
+</div>
+
+<div class="habit-content">
+
+<div class="box-grid">
+${boxesHTML}
+</div>
+
+${openStates[hId] ? `
+<div class="progress-section">
+
+<div class="progress-info">
+
+<span>
+${isDone ? 'Bajarildi ✅' : 'Progress'}
+</span>
+
+<span>${percent}%</span>
+
+</div>
+
+<div class="progress-bar-bg">
+
+<div
+class="progress-bar-fill"
+style="
+width:${percent}%;
+background:${isDone ? 'var(--green)' : 'var(--primary)'};
+">
+
+</div>
+
+</div>
+
+</div>
+` : ''}
+
+</div>
+
+`;
+
+list.appendChild(card);
+
+});
+
+document.getElementById('total-habits')
+.innerText =
+`${completedHabits}/${habits.length}`;
+
+const globalPercent =
+globalTotal > 0
+? Math.round(
+(globalDone / globalTotal) * 100
+)
+: 0;
+
+document.getElementById('global-percent')
+.innerText =
+globalPercent + '%';
+
+}
+
+function toggleAccordion(id){
+
+openStates[id] =
+!openStates[id];
+
+saveAndRender();
+
+}
+
+function toggleBox(habitIdx, boxIdx){
+
+const habit = habits[habitIdx];
+
+const currentValue =
+habit.boxes[boxIdx];
+
+if(currentValue){
+
+const confirmRemove = confirm(
+"Belgilangan katakni olib tashlamoqchimisiz?"
+);
+
+if(!confirmRemove){
+return;
+}
+
+}
+
+habit.boxes[boxIdx] =
+!habit.boxes[boxIdx];
+
+saveAndRender();
+
+}
+
+function saveHabit(){
+
+const name =
+document.getElementById('habit-name')
+.value
+.trim();
+
+const note =
+document.getElementById('habit-note')
+.value
+.trim();
+
+const count =
+Number(
+document.getElementById('habit-count')
+.value
+);
+
+if(!name || !count){
+
+alert("Ma'lumotlarni kiriting");
+
+return;
+
+}
+
+const id =
+Date.now().toString();
+
+habits.push({
+
+id,
+name,
+note,
+boxes:new Array(count).fill(false)
+
+});
+
+openStates[id] = true;
+
+saveAndRender();
+
+closeModal();
+
+document.getElementById('habit-name').value = '';
+document.getElementById('habit-note').value = '';
+document.getElementById('habit-count').value = '';
+
+}
+
+function delHabit(idx){
+
+if(confirm("O'chirilsinmi?")){
+
+delete openStates[
+habits[idx].id
+];
+
+habits.splice(idx,1);
+
+saveAndRender();
+
+}
+
+}
+
+function saveAndRender(){
+
+localStorage.setItem(
+'focus_plan_v5',
+JSON.stringify(habits)
+);
+
+localStorage.setItem(
+'focus_open_v5',
+JSON.stringify(openStates)
+);
+
+render();
+
+}
+
+function openModal(){
+
+document.getElementById('modal')
+.style.display = 'flex';
+
+}
+
+function closeModal(){
+
+document.getElementById('modal')
+.style.display = 'none';
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
